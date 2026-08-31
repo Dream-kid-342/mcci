@@ -1,142 +1,85 @@
-# Flutter
+# MCCI Connect
 
-A modern Flutter-based mobile application utilizing the latest mobile development technologies and tools for building responsive cross-platform applications.
+A local-first Flutter app for Mercy Christian Center International.
 
-## 📋 Prerequisites
+* **Nothing personal is stored in the cloud.** Notes, prayer journal, downloaded
+  sermons, Bible highlights, the profile and all settings live only on the phone.
+* The only thing fetched from the internet is a small public **catalog**: the list
+  of sermon links the church posts, and the current Facebook Live link.
+* Members do not log in. The **Admin** area is reached by a hidden gesture + PIN.
 
-- Flutter SDK (^3.29.2)
-- Dart SDK
-- Android Studio / VS Code with Flutter extensions
-- Android SDK / Xcode (for iOS development)
+## Features
 
-## 🛠️ Installation
+| Area | What it does |
+|---|---|
+| Home | Greeting, live banner, recent sermons, quick links |
+| Live | Plays the church Facebook Live **inside the app** (WebView embed) |
+| Sermons | Real catalog; pick **audio or video**; stream, download for offline in-app playback, or **save the file to the phone** |
+| Bible | Swahili (SUV), NIV and "NKV" (KJV text) — read one version or **two stacked** for comparison; fully offline |
+| Give | M-Pesa Paybill **2221118**, account **MCCI#O** (Offering) / **MCCI#T** (Tithe). No STK, no data stored |
+| Notebook | Notes saved to phone storage; light/dark mode; Write / Preview / Focus modes |
+| Prayer journal | Private prayer list kept on the device |
+| Profile | Local-only profile (name, phone, photo), appearance, downloads |
+| Admin | Hidden (5 taps on the Home logo) + PIN. Post sermons, set the live link |
 
-1. Install dependencies:
+## Running
+
 ```bash
 flutter pub get
+flutter run --dart-define-from-file=env.json
 ```
 
-2. Run the application:
+### `--dart-define` keys
 
-To run the app with environment variables defined in an env.json file, follow the steps mentioned below:
-1. Through CLI
-    ```bash
-    flutter run --dart-define-from-file=env.json
-    ```
-2. For VSCode
-    - Open .vscode/launch.json (create it if it doesn't exist).
-    - Add or modify your launch configuration to include --dart-define-from-file:
-    ```json
-    {
-        "version": "0.2.0",
-        "configurations": [
-            {
-                "name": "Launch",
-                "request": "launch",
-                "type": "dart",
-                "program": "lib/main.dart",
-                "args": [
-                    "--dart-define-from-file",
-                    "env.json"
-                ]
-            }
-        ]
-    }
-    ```
-3. For IntelliJ / Android Studio
-    - Go to Run > Edit Configurations.
-    - Select your Flutter configuration or create a new one.
-    - Add the following to the "Additional arguments" field:
-    ```bash
-    --dart-define-from-file=env.json
-    ```
+| Key | Purpose |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Catalog project (defaults are baked in) |
+| `ADMIN_RESET_CODE` | Optional. Lets an admin clear a forgotten PIN |
 
-## 📁 Project Structure
+## Cloud setup (one time)
 
-```
-flutter_app/
-├── android/            # Android-specific configuration
-├── ios/                # iOS-specific configuration
-├── lib/
-│   ├── core/           # Core utilities and services
-│   │   └── utils/      # Utility classes
-│   ├── presentation/   # UI screens and widgets
-│   │   └── splash_screen/ # Splash screen implementation
-│   ├── routes/         # Application routing
-│   ├── theme/          # Theme configuration
-│   ├── widgets/        # Reusable UI components
-│   └── main.dart       # Application entry point
-├── assets/             # Static assets (images, fonts, etc.)
-├── pubspec.yaml        # Project dependencies and configuration
-└── README.md           # Project documentation
-```
+The catalog needs two public-read tables + admin-gated write functions. Run
+[`supabase/migrations/20250831120000_local_first_catalog.sql`](supabase/migrations/20250831120000_local_first_catalog.sql)
+in the Supabase SQL editor **after replacing `CHANGE_ME_ADMIN_KEY`** with a long
+random string. Give that string to whoever runs the app — they type it once into
+the Admin area (it is stored on their device only).
 
-## 🧩 Adding Routes
+If the migration is not run, the app still works: the Sermons list is empty and
+the Live tab shows "not live".
 
-To add new routes to the application, update the `lib/routes/app_routes.dart` file:
+## Bible database
 
-```dart
-import 'package:flutter/material.dart';
-import 'package:package_name/presentation/home_screen/home_screen.dart';
-
-class AppRoutes {
-  static const String initial = '/';
-  static const String home = '/home';
-
-  static Map<String, WidgetBuilder> routes = {
-    initial: (context) => const SplashScreen(),
-    home: (context) => const HomeScreen(),
-    // Add more routes as needed
-  }
-}
-```
-
-## 🎨 Theming
-
-This project includes a comprehensive theming system with both light and dark themes:
-
-```dart
-// Access the current theme
-ThemeData theme = Theme.of(context);
-
-// Use theme colors
-Color primaryColor = theme.colorScheme.primary;
-```
-
-The theme configuration includes:
-- Color schemes for light and dark modes
-- Typography styles
-- Button themes
-- Input decoration themes
-- Card and dialog themes
-
-## 📱 Responsive Design
-
-The app is built with responsive design using the Sizer package:
-
-```dart
-// Example of responsive sizing
-Container(
-  width: 50.w, // 50% of screen width
-  height: 20.h, // 20% of screen height
-  child: Text('Responsive Container'),
-)
-```
-## 📦 Deployment
-
-Build the application for production:
+`assets/bibles/bibles.db` is generated from the three raw sources in
+`tool/bible_sources/` by:
 
 ```bash
-# For Android
-flutter build apk --release
-
-# For iOS
-flutter build ios --release
+python tool/build_bible_db.py
 ```
 
-## 🙏 Acknowledgments
-- Built with [Rocket.new](https://rocket.new)
-- Powered by [Flutter](https://flutter.dev) & [Dart](https://dart.dev)
-- Styled with Material Design
+It normalises all three into one SQLite file (`translations`, `books`, `verses`).
+See `assets/bibles/CREDITS.md` — the NIV and Swahili Union Version texts are under
+copyright by their publishers and are bundled for the church's own devotional use;
+obtain written permission before distributing publicly, or swap those tables for a
+licensed / public-domain text.
 
-Built with ❤️ on Rocket.new
+## Build
+
+```bash
+flutter build apk --release --dart-define-from-file=env.json
+```
+
+## Project layout
+
+```
+lib/
+  core/            theme + shared scopes
+  services/        local_store, bible_service, catalog_service,
+                   media_download_service, profile_service, admin_gate_service
+  presentation/
+    main_navigation/  MainShell (IndexedStack — fixes the back button)
+    home_screen/  livestream_screen/  sermons/  bible/  giving/
+    notebook/  prayer_journal/  profile_screen/  admin/
+  widgets/         custom_bottom_bar, ui (shared building blocks)
+tool/build_bible_db.py   Bible normaliser
+supabase/migrations/     thin catalog schema
+```

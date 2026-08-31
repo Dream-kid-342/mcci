@@ -26,6 +26,24 @@ dependencies:
   supabase_flutter: ^2.10.0
 
   universal_html: ^2.2.4
+
+  # Local-first media, storage & platform integration
+  just_audio: ^0.9.42
+  just_audio_background: ^0.0.1-beta.13
+  audio_session: ^0.1.21
+  video_player: ^2.9.2
+  chewie: ^1.8.5
+  webview_flutter: ^4.10.0
+  path_provider: ^2.1.5
+  path: ^1.9.0
+  sqflite: ^2.4.1
+  permission_handler: ^11.3.1
+  flutter_file_downloader: ^2.1.0
+  image_picker: ^1.1.2
+  share_plus: ^10.1.4
+  url_launcher: ^6.3.1
+  crypto: ^3.0.6
+  intl: ^0.19.0
 dev_dependencies:
   flutter_test:    # CRITICAL: Required for Flutter project testing - DO NOT REMOVE
     sdk: flutter   # CRITICAL: Required for Flutter project testing - DO NOT REMOVE
@@ -36,6 +54,7 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - assets/bibles/bibles.db
   # CRITICAL ASSET MANAGEMENT RULES:
   # - DO NOT ADD NEW ASSET DIRECTORIES (assets/svg/, assets/icons/, etc.)
   # - ONLY USE EXISTING AND ITEMS AVAILABLE IN THE DIRECTORIES LISTED ABOVE (assets/, assets/images/)

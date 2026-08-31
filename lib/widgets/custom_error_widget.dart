@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../core/app_export.dart';
+import '../presentation/main_navigation/main_shell.dart';
 
 // custom_error_widget.dart
 
@@ -59,7 +60,9 @@ class CustomErrorWidget extends StatelessWidget {
                   if (canBeBack) {
                     Navigator.of(context).pop();
                   } else {
-                    Navigator.pushNamed(context, AppRoutes.initial);
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(builder: (_) => const MainShell()),
+                    );
                   }
                 },
                 icon:
